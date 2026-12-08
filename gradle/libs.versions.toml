@@ -2,8 +2,8 @@
 androidx-hilt = "1.4.0"
 androidx-work = "2.12.0"
 hilt = "2.61"
-kotlin = "2.4.21"
-kotlin-ksp = "2.3.14"
+kotlin = "2.5.0"
+kotlin-ksp = "2.3.15"
 screenshot = "0.0.1-alpha16"
 
 [libraries]
@@ -32,7 +32,7 @@ hilt-compiler = { module = "com.google.dagger:hilt-android-compiler", version.re
 hilt-testing = { module = "com.google.dagger:hilt-android-testing", version.ref = "hilt" }
 junit = { module = "junit:junit", version = "4.13.2" }
 kotlin-bom = { module = "org.jetbrains.kotlin:kotlin-bom", version.ref = "kotlin" }
-kotlin-metadata = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm" }
+kotlin-metadata = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlin" }
 kotlin-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-bom", version = "1.11.0" }
 kotlin-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test" }
 kotlin-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version = "1.13.0" }
