@@ -67,12 +67,12 @@ jobs:
           ) }}" >> "$GITHUB_ENV"
       - name: Publish to Google Play (${{ case(
             github.event_name == 'release', 'production',
-            github.event_name == 'push', 'beta',
+            github.event_name == 'push', 'internal',
             'internal sharing'
           ) }})
         run: |
           ./gradlew ${{ case(
-            github.event_name == 'release', 'promoteArtifact --from-track=internal --promote-track=production',
+            github.event_name == 'release', 'publishReleaseBundle --track=production',
             github.event_name == 'push', 'publishReleaseBundle --track=internal',
             'uploadDebugPrivateBundle'
           ) }}
