@@ -4,6 +4,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import io.github.gmazzo.android.livewallpaper.weather.R
+import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Models
 import io.github.gmazzo.android.livewallpaper.weather.engine.nextFloat
 import io.github.gmazzo.android.livewallpaper.weather.engine.scenes.Scene
@@ -15,12 +16,11 @@ import javax.inject.Inject
 import javax.inject.Named
 import javax.microedition.khronos.opengles.GL10.GL_ONE
 import javax.microedition.khronos.opengles.GL10.GL_SRC_ALPHA
-import javax.microedition.khronos.opengles.GL11
 import kotlin.random.Random
 
 class ThingDarkCloud @AssistedInject constructor(
     random: Random,
-    gl: GL11,
+    gl: FixedPipeline,
     resources: Resources,
     @Named("real") clock: MutableStateFlow<Clock>,
     sceneMode: SceneMode,

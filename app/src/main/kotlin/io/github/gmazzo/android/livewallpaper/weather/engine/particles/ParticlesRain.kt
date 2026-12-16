@@ -1,17 +1,17 @@
 package io.github.gmazzo.android.livewallpaper.weather.engine.particles
 
 import io.github.gmazzo.android.livewallpaper.weather.R
+import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Models
 import io.github.gmazzo.android.livewallpaper.weather.engine.nextFloat
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.Textures
 import javax.inject.Inject
-import javax.microedition.khronos.opengles.GL11
 import kotlin.random.Random
 
 class ParticlesRain @Inject constructor(
     random: Random,
-    gl: GL11,
+    gl: FixedPipeline,
     models: Models,
     textures: Textures,
 ) : Particles(

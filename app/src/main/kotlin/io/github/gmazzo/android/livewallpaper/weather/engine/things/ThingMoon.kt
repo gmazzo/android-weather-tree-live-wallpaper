@@ -2,6 +2,7 @@ package io.github.gmazzo.android.livewallpaper.weather.engine.things
 
 import io.github.gmazzo.android.livewallpaper.weather.Location
 import io.github.gmazzo.android.livewallpaper.weather.R
+import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Models
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.Texture
@@ -15,11 +16,10 @@ import org.shredzone.commons.suncalc.MoonPosition
 import javax.inject.Inject
 import javax.microedition.khronos.opengles.GL10.GL_ONE_MINUS_SRC_ALPHA
 import javax.microedition.khronos.opengles.GL10.GL_SRC_ALPHA
-import javax.microedition.khronos.opengles.GL11
 import kotlin.math.min
 
 class ThingMoon @Inject constructor(
-    gl: GL11,
+    gl: FixedPipeline,
     models: Models,
     private val resources: Resources,
     private val clock: MutableStateFlow<Clock>,

@@ -3,7 +3,6 @@ package io.github.gmazzo.android.livewallpaper.weather.engine
 import androidx.annotation.FloatRange
 import androidx.annotation.IntDef
 import androidx.compose.ui.graphics.Color
-import java.nio.FloatBuffer
 import javax.microedition.khronos.opengles.GL10.GL_COLOR_BUFFER_BIT
 import javax.microedition.khronos.opengles.GL10.GL_FOG
 import javax.microedition.khronos.opengles.GL10.GL_LIGHT1
@@ -16,8 +15,6 @@ import javax.microedition.khronos.opengles.GL10.GL_SRC_ALPHA
 import javax.microedition.khronos.opengles.GL10.GL_TEXTURE
 import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_2D
 import javax.microedition.khronos.opengles.GL10.GL_ZERO
-import javax.microedition.khronos.opengles.GL11
-import javax.microedition.khronos.opengles.GL11.GL_CURRENT_COLOR
 
 @Retention(AnnotationRetention.SOURCE)
 @IntDef(GL_MODELVIEW, GL_PROJECTION, GL_TEXTURE)
@@ -31,7 +28,7 @@ annotation class GLFlags
 @IntDef(GL_ZERO, GL_ONE, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
 annotation class GLBlendFactor
 
-fun <R> GL11.withFlags(@GLFlags vararg flags: Int, block: GL11.() -> R): R {
+fun <R> FixedPipeline.withFlags(@GLFlags vararg flags: Int, block: FixedPipeline.() -> R): R {
     flags.forEach(::glEnable)
     try {
         return block()
@@ -41,19 +38,17 @@ fun <R> GL11.withFlags(@GLFlags vararg flags: Int, block: GL11.() -> R): R {
     }
 }
 
-fun <R> GL11.withColor(color: Color, alpha: Float = color.alpha, block: GL11.() -> R) =
+fun <R> FixedPipeline.withColor(color: Color, alpha: Float = color.alpha, block: FixedPipeline.() -> R) =
     withColor(color.red, color.green, color.blue, alpha, block)
 
-fun <R> GL11.withColor(
+fun <R> FixedPipeline.withColor(
     @FloatRange(from = 0.0, to = 1.0) r: Float,
     @FloatRange(from = 0.0, to = 1.0) g: Float,
     @FloatRange(from = 0.0, to = 1.0) b: Float,
     @FloatRange(from = 0.0, to = 1.0) a: Float,
-    block: GL11.() -> R
+    block: FixedPipeline.() -> R
 ): R {
-    val current = FloatBuffer.allocate(4)
-
-    glGetFloatv(GL_CURRENT_COLOR, current)
+    val current = currentColor.copyOf()
     glColor4f(r, g, b, a)
     try {
         return block()
@@ -63,7 +58,7 @@ fun <R> GL11.withColor(
     }
 }
 
-fun <R> GL11.pushMatrix(@GLMatrixMode mode: Int, block: GL11.() -> R): R {
+fun <R> FixedPipeline.pushMatrix(@GLMatrixMode mode: Int, block: FixedPipeline.() -> R): R {
     glMatrixMode(mode)
     glPushMatrix()
     try {

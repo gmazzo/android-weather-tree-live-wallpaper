@@ -1,6 +1,7 @@
 package io.github.gmazzo.android.livewallpaper.weather.engine.things
 
 import io.github.gmazzo.android.livewallpaper.weather.R
+import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Models
 import io.github.gmazzo.android.livewallpaper.weather.engine.pushMatrix
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.Textures
@@ -15,12 +16,11 @@ import javax.microedition.khronos.opengles.GL10.GL_LIGHTING
 import javax.microedition.khronos.opengles.GL10.GL_MODELVIEW
 import javax.microedition.khronos.opengles.GL10.GL_ONE
 import javax.microedition.khronos.opengles.GL10.GL_SRC_ALPHA
-import javax.microedition.khronos.opengles.GL11
 import kotlin.random.Random
 
 class ThingLightning @Inject constructor(
     random: Random,
-    gl: GL11,
+    gl: FixedPipeline,
     private val resources: Resources,
     private val clock: MutableStateFlow<Clock>,
 ) : Thing(

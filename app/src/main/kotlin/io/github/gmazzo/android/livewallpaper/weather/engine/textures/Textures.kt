@@ -2,6 +2,7 @@ package io.github.gmazzo.android.livewallpaper.weather.engine.textures
 
 import android.content.res.Resources
 import android.graphics.BitmapFactory
+import android.opengl.GLES20
 import android.opengl.GLException
 import android.opengl.GLUtils
 import android.util.Log
@@ -11,7 +12,6 @@ import io.github.gmazzo.android.livewallpaper.weather.WeatherRendererScoped
 import java.io.Closeable
 import java.io.IOException
 import java.nio.ByteBuffer
-import java.nio.IntBuffer
 import javax.inject.Inject
 import javax.microedition.khronos.opengles.GL10.GL_LINEAR
 import javax.microedition.khronos.opengles.GL10.GL_LUMINANCE
@@ -24,31 +24,29 @@ import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_MIN_FILTER
 import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_WRAP_S
 import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_WRAP_T
 import javax.microedition.khronos.opengles.GL10.GL_UNSIGNED_BYTE
-import javax.microedition.khronos.opengles.GL11
 import kotlin.math.absoluteValue
 
 @WeatherRendererScoped
 class Textures @Inject constructor(
-    private val gl: GL11,
     private val resources: Resources,
 ) : Closeable {
 
     private val textures = mutableMapOf<Int, Texture>()
 
     operator fun get(@DrawableRes @RawRes resId: Int) = textures.getOrPut(resId) {
-        val buffer = IntBuffer.allocate(1)
-        gl.glGenTextures(1, buffer)
+        val buffer = IntArray(1)
+        GLES20.glGenTextures(1, buffer, 0)
 
-        val glId = buffer.get(0)
+        val glId = buffer[0]
         check(glId > 0) {
-            "Failed to load texture ${resources.getResourceName(resId)} (resId=$resId, errorCode=${gl.glGetError()})"
+            "Failed to load texture ${resources.getResourceName(resId)} (resId=$resId, errorCode=${GLES20.glGetError()})"
         }
 
-        gl.glBindTexture(GL_TEXTURE_2D, glId)
-        gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR)
-        gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR)
-        gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT)
-        gl.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT)
+        GLES20.glBindTexture(GL_TEXTURE_2D, glId)
+        GLES20.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR)
+        GLES20.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR)
+        GLES20.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT)
+        GLES20.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT)
 
         when (val type = resources.getResourceTypeName(resId)) {
             "drawable" -> loadBitmap(resId)
@@ -104,7 +102,7 @@ class Textures @Inject constructor(
                 else -> throw IllegalArgumentException("Unknown format for resId=$resId; bpp=$bpp")
             }
 
-            gl.glTexImage2D(
+            GLES20.glTexImage2D(
                 GL_TEXTURE_2D,
                 0,
                 format,
@@ -123,7 +121,7 @@ class Textures @Inject constructor(
         textures.clear()
 
         try {
-            gl.glDeleteTextures(ids.size, ids, 0)
+            GLES20.glDeleteTextures(ids.size, ids, 0)
 
         } catch (e: GLException) {
             Log.w("Textures","glDeleteTextures failed", e)

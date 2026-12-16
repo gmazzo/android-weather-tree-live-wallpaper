@@ -1,8 +1,13 @@
 package io.github.gmazzo.android.livewallpaper.weather.engine.models
 
 import android.content.res.Resources
+import android.opengl.GLES20
+import android.opengl.GLES20.GL_ARRAY_BUFFER
+import android.opengl.GLES20.GL_ELEMENT_ARRAY_BUFFER
+import android.opengl.GLES20.GL_STATIC_DRAW
 import androidx.annotation.RawRes
 import io.github.gmazzo.android.livewallpaper.weather.WeatherRendererScoped
+import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.asDirectFloatBuffer
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.asDirectShortBuffer
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.sizeInBytes
@@ -11,15 +16,11 @@ import java.io.DataInputStream
 import java.io.InputStream
 import java.nio.charset.Charset
 import javax.inject.Inject
-import javax.microedition.khronos.opengles.GL11
-import javax.microedition.khronos.opengles.GL11.GL_ARRAY_BUFFER
-import javax.microedition.khronos.opengles.GL11.GL_ELEMENT_ARRAY_BUFFER
-import javax.microedition.khronos.opengles.GL11.GL_STATIC_DRAW
 
 @WeatherRendererScoped
 class Models @Inject constructor(
-    private val gl: GL11,
-    private val resources: Resources,
+    private val gl: FixedPipeline,
+        private val resources: Resources,
 ) : Closeable {
 
     private val models = mutableMapOf<Int, Model>()
@@ -93,17 +94,17 @@ class Models @Inject constructor(
             }
 
             val handleTemp = IntArray(2)
-            gl.glGenBuffers(2, handleTemp, 0)
+            GLES20.glGenBuffers(2, handleTemp, 0)
 
             val bufVertexHandle = handleTemp[0]
-            gl.glBindBuffer(GL_ARRAY_BUFFER, bufVertexHandle)
-            gl.glBufferData(GL_ARRAY_BUFFER, bufVertex.sizeInBytes, bufVertex, GL_STATIC_DRAW)
+            GLES20.glBindBuffer(GL_ARRAY_BUFFER, bufVertexHandle)
+            GLES20.glBufferData(GL_ARRAY_BUFFER, bufVertex.sizeInBytes, bufVertex, GL_STATIC_DRAW)
 
             val bufNormalHandle = handleTemp[1]
-            gl.glBindBuffer(GL_ARRAY_BUFFER, bufNormalHandle)
-            gl.glBufferData(GL_ARRAY_BUFFER, bufNormal.sizeInBytes, bufNormal, GL_STATIC_DRAW)
+            GLES20.glBindBuffer(GL_ARRAY_BUFFER, bufNormalHandle)
+            GLES20.glBufferData(GL_ARRAY_BUFFER, bufNormal.sizeInBytes, bufNormal, GL_STATIC_DRAW)
 
-            gl.glBindBuffer(GL_ARRAY_BUFFER, 0)
+            GLES20.glBindBuffer(GL_ARRAY_BUFFER, 0)
 
             Model.Frame(bufNormalHandle, bufVertexHandle)
         }
@@ -120,17 +121,17 @@ class Models @Inject constructor(
 
         val indicesCount = bufIndex.capacity()
         val handleTemp = IntArray(2)
-        gl.glGenBuffers(2, handleTemp, 0)
+        GLES20.glGenBuffers(2, handleTemp, 0)
 
         val bufIndexHandle = handleTemp[0]
-        gl.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, bufIndexHandle)
-        gl.glBufferData(GL_ELEMENT_ARRAY_BUFFER, bufIndex.sizeInBytes, bufIndex, GL_STATIC_DRAW)
-        gl.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0)
+        GLES20.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, bufIndexHandle)
+        GLES20.glBufferData(GL_ELEMENT_ARRAY_BUFFER, bufIndex.sizeInBytes, bufIndex, GL_STATIC_DRAW)
+        GLES20.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0)
 
         val bufTCHandle = handleTemp[1]
-        gl.glBindBuffer(GL_ARRAY_BUFFER, bufTCHandle)
-        gl.glBufferData(GL_ARRAY_BUFFER, bufTC.sizeInBytes, bufTC, GL_STATIC_DRAW)
-        gl.glBindBuffer(GL_ARRAY_BUFFER, 0)
+        GLES20.glBindBuffer(GL_ARRAY_BUFFER, bufTCHandle)
+        GLES20.glBufferData(GL_ARRAY_BUFFER, bufTC.sizeInBytes, bufTC, GL_STATIC_DRAW)
+        GLES20.glBindBuffer(GL_ARRAY_BUFFER, 0)
 
         return@getOrPut Model(
             name= name,

@@ -2,6 +2,7 @@ package io.github.gmazzo.android.livewallpaper.weather.engine.things
 
 import androidx.annotation.CallSuper
 import androidx.compose.ui.graphics.Color
+import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.GLBlendFactor
 import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Model
@@ -13,10 +14,9 @@ import javax.microedition.khronos.opengles.GL10.GL_ONE
 import javax.microedition.khronos.opengles.GL10.GL_ONE_MINUS_SRC_ALPHA
 import javax.microedition.khronos.opengles.GL10.GL_TEXTURE
 import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_2D
-import javax.microedition.khronos.opengles.GL11
 
 sealed class Thing(
-    protected val gl: GL11,
+    protected val gl: FixedPipeline,
     protected val model: Model,
     protected open val texture: Texture,
 ) {

@@ -1,6 +1,7 @@
 package io.github.gmazzo.android.livewallpaper.weather.engine.particles
 
 import androidx.compose.ui.graphics.Color
+import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
 import io.github.gmazzo.android.livewallpaper.weather.engine.blendWith
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Model
@@ -14,13 +15,12 @@ import javax.microedition.khronos.opengles.GL10.GL_ONE
 import javax.microedition.khronos.opengles.GL10.GL_ONE_MINUS_SRC_ALPHA
 import javax.microedition.khronos.opengles.GL10.GL_SRC_ALPHA
 import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_2D
-import javax.microedition.khronos.opengles.GL11
 import kotlin.math.acos
 import kotlin.random.Random
 
 sealed class Particles(
     protected val random: Random,
-    private val gl: GL11,
+    private val gl: FixedPipeline,
     private val model: Model,
     private val texture: Texture,
     private val spawnRate: Float = 1f,
@@ -163,9 +163,6 @@ sealed class Particles(
                 it.render()
             }
         }
-
-        gl.glBindBuffer(GL11.GL_ARRAY_BUFFER, 0)
-        gl.glBindBuffer(GL11.GL_ELEMENT_ARRAY_BUFFER, 0)
     }
 
     open fun update(timeDelta: Float) {

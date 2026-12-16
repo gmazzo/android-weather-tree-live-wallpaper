@@ -1,30 +1,28 @@
 package io.github.gmazzo.android.livewallpaper.weather.engine.models
 
+import android.opengl.GLES20
+import android.opengl.GLES20.GL_ARRAY_BUFFER
+import android.opengl.GLES20.GL_DYNAMIC_DRAW
+import android.opengl.GLES20.GL_TEXTURE0
+import android.opengl.GLES20.GL_TEXTURE1
+import android.opengl.GLES20.GL_TEXTURE_2D
 import androidx.annotation.RawRes
 import io.github.gmazzo.android.livewallpaper.weather.engine.AnimPlayer
+import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.Texture
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.asDirectFloatBuffer
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.set
+import io.github.gmazzo.android.livewallpaper.weather.engine.textures.sizeInBytes
 import io.github.gmazzo.android.livewallpaper.weather.engine.withFlags
 import java.io.Closeable
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE0
-import javax.microedition.khronos.opengles.GL10.GL_TRIANGLES
-import javax.microedition.khronos.opengles.GL10.GL_UNSIGNED_SHORT
-import javax.microedition.khronos.opengles.GL11
-import javax.microedition.khronos.opengles.GL11.GL_ARRAY_BUFFER
-import javax.microedition.khronos.opengles.GL11.GL_ELEMENT_ARRAY_BUFFER
-import javax.microedition.khronos.opengles.GL11.GL_FLOAT
-import javax.microedition.khronos.opengles.GL11.GL_MODULATE
-import javax.microedition.khronos.opengles.GL11.GL_TEXTURE1
-import javax.microedition.khronos.opengles.GL11.GL_TEXTURE_2D
-import javax.microedition.khronos.opengles.GL11.GL_TEXTURE_COORD_ARRAY
-import javax.microedition.khronos.opengles.GL11.GL_TEXTURE_ENV
-import javax.microedition.khronos.opengles.GL11.GL_TEXTURE_ENV_MODE
+import javax.microedition.khronos.opengles.GL10.GL_MODULATE
+import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_ENV
+import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_ENV_MODE
 
 class Model(
     val name: String,
     @param:RawRes val resId: Int,
-    internal val gl: GL11,
+    internal val gl: FixedPipeline,
     private val indicesCount: Int,
     private val bufTCHandle: Int,
     private val bufIndexHandle: Int,
@@ -39,19 +37,14 @@ class Model(
 
     private val bufScratch by lazy { (elementsCount * 3).asDirectFloatBuffer() }
 
+    /** A dynamic buffer where interpolated (between two frames) vertices are uploaded */
+    private var bufBlendHandle = 0
+
     fun render(frame: Frame = currentFrame) {
         animator?.renderAnimated(frame) ?: renderStatic(frame)
-
-        // cleanup
-        gl.glBindBuffer(GL_ARRAY_BUFFER, 0)
-        gl.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0)
     }
 
-    private fun renderStatic(frame: Frame) {
-        gl.glBindBuffer(GL_ARRAY_BUFFER, frame.bufVertexHandle)
-        gl.glVertexPointer(3, GL_FLOAT, 0, 0)
-        finishRender(frame)
-    }
+    private fun renderStatic(frame: Frame) = finishRender(frame, frame.bufVertexHandle)
 
     private fun AnimPlayer.renderAnimated(frame: Frame) {
         val firstFrameOffset = elementsCount * currentFrame * 3
@@ -67,22 +60,26 @@ class Model(
                 }
                 bufScratch.position(0)
 
-                gl.glVertexPointer(3, GL_FLOAT, 0, bufScratch)
-                finishRender(frame)
+                if (bufBlendHandle == 0) {
+                    bufBlendHandle = IntArray(1).also { GLES20.glGenBuffers(1, it, 0) }[0]
+                }
+                GLES20.glBindBuffer(GL_ARRAY_BUFFER, bufBlendHandle)
+                GLES20.glBufferData(GL_ARRAY_BUFFER, bufScratch.sizeInBytes, bufScratch, GL_DYNAMIC_DRAW)
+                GLES20.glBindBuffer(GL_ARRAY_BUFFER, 0)
+
+                finishRender(frame, bufBlendHandle)
             }
         }
     }
 
-    private fun finishRender(frame: Frame) {
-        gl.glBindBuffer(GL_ARRAY_BUFFER, frame.bufNormalHandle)
-        gl.glNormalPointer(GL_FLOAT, 0, 0)
-
-        gl.glBindBuffer(GL_ARRAY_BUFFER, bufTCHandle)
-        gl.glTexCoordPointer(2, GL_FLOAT, 0, 0)
-
-        gl.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, bufIndexHandle)
-        gl.glDrawElements(GL_TRIANGLES, indicesCount, GL_UNSIGNED_SHORT, 0)
-    }
+    private fun finishRender(frame: Frame, vertexHandle: Int) = gl.drawElements(
+        vertexBuffer = vertexHandle,
+        normalBuffer = frame.bufNormalHandle,
+        tc0Buffer = bufTCHandle,
+        tc1Buffer = bufTCHandle,
+        indexBuffer = bufIndexHandle,
+        indicesCount = indicesCount,
+    )
 
     fun render(
         texture1: Texture,
@@ -92,32 +89,17 @@ class Model(
     ) = with(gl) {
         glActiveTexture(GL_TEXTURE0)
         glBindTexture(GL_TEXTURE_2D, texture1.glId)
-        glBindBuffer(GL_ARRAY_BUFFER, bufTCHandle)
-        glTexCoordPointer(2, GL_FLOAT, 0, 0)
         glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE)
 
         glActiveTexture(GL_TEXTURE1)
         withFlags(GL_TEXTURE_2D) {
-            glClientActiveTexture(GL_TEXTURE1)
-            glEnableClientState(GL_TEXTURE_COORD_ARRAY)
             glBindTexture(GL_TEXTURE_2D, texture2.glId)
-
-            glBindBuffer(GL_ARRAY_BUFFER, bufTCHandle)
-            glTexCoordPointer(2, GL_FLOAT, 0, 0)
             glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, combine)
-            glBindBuffer(GL_ARRAY_BUFFER, frame.bufVertexHandle)
-            glVertexPointer(3, GL_FLOAT, 0, 0)
-            glBindBuffer(GL_ARRAY_BUFFER, frame.bufNormalHandle)
-            glNormalPointer(GL_FLOAT, 0, 0)
-            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, bufIndexHandle)
-            glDrawElements(GL_TRIANGLES, indicesCount, GL_UNSIGNED_SHORT, 0)
 
-            glBindBuffer(GL_ARRAY_BUFFER, 0)
-            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0)
+            finishRender(frame, frame.bufVertexHandle)
         }
 
         glActiveTexture(GL_TEXTURE0)
-        glClientActiveTexture(GL_TEXTURE0)
     }
 
     override fun close() {
@@ -128,9 +110,10 @@ class Model(
             }
             add(bufIndexHandle)
             add(bufTCHandle)
+            if (bufBlendHandle != 0) add(bufBlendHandle)
         }.toIntArray()
 
-        gl.glDeleteBuffers(ids.size, ids, 0)
+        GLES20.glDeleteBuffers(ids.size, ids, 0)
     }
 
     data class Frame(

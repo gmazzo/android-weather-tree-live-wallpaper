@@ -1,6 +1,7 @@
 package io.github.gmazzo.android.livewallpaper.weather.engine.things
 
 import io.github.gmazzo.android.livewallpaper.weather.R
+import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Model
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Models
@@ -10,13 +11,12 @@ import io.github.gmazzo.android.livewallpaper.weather.engine.textures.Texture
 import io.github.gmazzo.android.livewallpaper.weather.engine.things.Things.Companion.WIND_SPEED
 import io.github.gmazzo.android.livewallpaper.weather.engine.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
-import javax.microedition.khronos.opengles.GL11
 import kotlin.math.absoluteValue
 import kotlin.random.Random
 
 sealed class ThingCloud(
     protected val random: Random,
-    gl: GL11,
+    gl: FixedPipeline,
     model: Model,
     texture: Texture,
     clock: MutableStateFlow<Clock>,

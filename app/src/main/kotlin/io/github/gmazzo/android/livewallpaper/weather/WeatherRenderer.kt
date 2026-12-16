@@ -1,13 +1,14 @@
 package io.github.gmazzo.android.livewallpaper.weather
 
+import android.opengl.GLES20
 import android.opengl.GLSurfaceView
 import android.opengl.GLSurfaceView.Renderer
-import android.opengl.GLU
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
+import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
 import io.github.gmazzo.android.livewallpaper.weather.engine.scenes.SceneComponent
 import io.github.gmazzo.android.livewallpaper.weather.engine.time.Clock
@@ -20,27 +21,6 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import javax.inject.Named
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
-import javax.microedition.khronos.opengles.GL10.GL_BACK
-import javax.microedition.khronos.opengles.GL10.GL_BLEND
-import javax.microedition.khronos.opengles.GL10.GL_COLOR_MATERIAL
-import javax.microedition.khronos.opengles.GL10.GL_FASTEST
-import javax.microedition.khronos.opengles.GL10.GL_GEQUAL
-import javax.microedition.khronos.opengles.GL10.GL_LEQUAL
-import javax.microedition.khronos.opengles.GL10.GL_MODELVIEW
-import javax.microedition.khronos.opengles.GL10.GL_MODULATE
-import javax.microedition.khronos.opengles.GL10.GL_ONE
-import javax.microedition.khronos.opengles.GL10.GL_ONE_MINUS_SRC_ALPHA
-import javax.microedition.khronos.opengles.GL10.GL_PERSPECTIVE_CORRECTION_HINT
-import javax.microedition.khronos.opengles.GL10.GL_PROJECTION
-import javax.microedition.khronos.opengles.GL10.GL_SMOOTH
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE0
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_2D
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_COORD_ARRAY
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_ENV
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_ENV_MODE
-import javax.microedition.khronos.opengles.GL10.GL_VERTEX_ARRAY
-import javax.microedition.khronos.opengles.GL11
 
 internal class WeatherRenderer @AssistedInject constructor(
     private val componentFactory: WeatherRendererComponent.Factory,
@@ -96,21 +76,18 @@ internal class WeatherRenderer @AssistedInject constructor(
         }
     }
 
-    override fun onSurfaceCreated(gl: GL10, config: EGLConfig) {
+    override fun onSurfaceCreated(unused: GL10, config: EGLConfig) {
         log("onSurfaceCreated:")
     }
 
-    override fun onSurfaceChanged(gl: GL10, w: Int, h: Int) {
+    override fun onSurfaceChanged(unused: GL10, w: Int, h: Int) {
         log("onSurfaceChanged:")
 
         screenWidth = w.toFloat()
         screenHeight = h.toFloat()
 
-        gl.glViewport(0, 0, w, h)
-        gl.setRenderDefaults()
-
         onSurfaceDestroyed()
-        component = componentFactory.create(view, gl as GL11, demoMode).apply {
+        component = componentFactory.create(view, FixedPipeline().apply { setRenderDefaults(w, h) }, demoMode).apply {
             updateCameraPosition(immediate = true)
 
             coroutineScope.launch { weather.collectLatest(::onSceneChanged) }
@@ -125,6 +102,7 @@ internal class WeatherRenderer @AssistedInject constructor(
         unloadScene()
         models.close()
         textures.close()
+        gl.close()
         component = null
     }
 
@@ -136,31 +114,16 @@ internal class WeatherRenderer @AssistedInject constructor(
         if (sceneLazy.isInitialized()) sceneLazy.value.close()
     }
 
-    private fun GL10.setRenderDefaults() {
-        glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_FASTEST)
-        glShadeModel(GL_SMOOTH)
-        glEnable(GL_TEXTURE_2D)
-        glEnable(GL_BLEND)
-        glAlphaFunc(GL_GEQUAL, .02f)
+    private fun FixedPipeline.setRenderDefaults(w: Int, h: Int) {
+        glViewport(0, 0, w, h)
+        glEnable(GLES20.GL_BLEND)
         glDepthMask(false)
-        glDepthFunc(GL_LEQUAL)
-        glTexEnvx(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE)
-        glEnableClientState(GL_VERTEX_ARRAY)
-        glEnableClientState(GL_TEXTURE_COORD_ARRAY)
-        glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA)
-        glCullFace(GL_BACK)
-        glActiveTexture(GL_TEXTURE0)
-        glEnable(GL_COLOR_MATERIAL)
-
-        glMatrixMode(GL_PROJECTION)
-        glLoadIdentity()
-        glMatrixMode(GL_TEXTURE)
-        glLoadIdentity()
-        glMatrixMode(GL_MODELVIEW)
-        glLoadIdentity()
+        glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
+        glActiveTexture(GLES20.GL_TEXTURE0)
+        glEnable(GLES20.GL_TEXTURE_2D)
     }
 
-    override fun onDrawFrame(gl: GL10) {
+    override fun onDrawFrame(unused: GL10) {
         val scene = scene ?: return
 
         with(component!!) {
@@ -187,17 +150,12 @@ internal class WeatherRenderer @AssistedInject constructor(
         onAfterRender?.run()
     }
 
-    private fun GL10.updateProjection() {
-        glMatrixMode(GL_PROJECTION)
-        glLoadIdentity()
-        GLU.gluPerspective(this, cameraFOV, screenRatio, 1f, 400f)
-        GLU.gluLookAt(
-            this,
-            cameraPos.x, cameraPos.y, cameraPos.z,
-            cameraPos.x, 400f, cameraPos.z,
-            0f, 0f, 1f,
-        )
-    }
+    private fun FixedPipeline.updateProjection() = setPerspectiveLookAt(
+        cameraFOV, screenRatio, 1f, 400f,
+        cameraPos.x, cameraPos.y, cameraPos.z,
+        cameraPos.x, 400f, cameraPos.z,
+        0f, 0f, 1f,
+    )
 
     private fun updateCameraPosition(immediate: Boolean) {
         val target = Vector(28 * homeOffset.value - 14, 0f, 0f)

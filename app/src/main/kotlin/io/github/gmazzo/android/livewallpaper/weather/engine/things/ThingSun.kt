@@ -2,6 +2,7 @@ package io.github.gmazzo.android.livewallpaper.weather.engine.things
 
 import androidx.compose.ui.graphics.Color
 import io.github.gmazzo.android.livewallpaper.weather.R
+import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Models
 import io.github.gmazzo.android.livewallpaper.weather.engine.pushMatrix
@@ -17,11 +18,10 @@ import javax.microedition.khronos.opengles.GL10.GL_MODULATE
 import javax.microedition.khronos.opengles.GL10.GL_ONE
 import javax.microedition.khronos.opengles.GL10.GL_ONE_MINUS_SRC_COLOR
 import javax.microedition.khronos.opengles.GL10.GL_TEXTURE
-import javax.microedition.khronos.opengles.GL11
 import kotlin.math.min
 
 class ThingSun @Inject constructor(
-    gl: GL11,
+    gl: FixedPipeline,
     models: Models,
     textures: Textures,
     @param:Named("real") private val clock: MutableStateFlow<Clock>,
