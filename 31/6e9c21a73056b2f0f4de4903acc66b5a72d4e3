@@ -1,0 +1,85 @@
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/things/ThingWispy.kt
+  h_b5fbaefc982e7e 8
+  s_879a19d58a32e9::t_5fbfd8be409c48 25
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/things/ThingDarkCloud.kt
+  h_b5fbaefc982e7e 7
+  s_879a19d58a32e9::t_5fbfd8be409c48 23
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/WeatherView.kt
+  s_879a19d58a32e9::t_84dceaf81b7192 34
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/models/Model.kt
+  s_879a19d58a32e9::t_67eb3aa38d19b0 3-8,18-20,40,42,47,66-70,75-82,98-99,116
+  s_879a19d58a32e9::t_1ace790a9bfbac 11,15,41,63-65,113
+  s_879a19d58a32e9::t_5fbfd8be409c48 25
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/things/Thing.kt
+  s_879a19d58a32e9::t_5fbfd8be409c48 19
+  h_b5fbaefc982e7e 5
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/things/ThingCloud.kt
+  h_b5fbaefc982e7e 4
+  s_879a19d58a32e9::t_5fbfd8be409c48 19
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/WeatherRendererComponent.kt
+  s_879a19d58a32e9::t_5fbfd8be409c48 18,35
+  h_b5fbaefc982e7e 6
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/particles/Particles.kt
+  s_879a19d58a32e9::t_5fbfd8be409c48 23
+  h_b5fbaefc982e7e 4
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/things/ThingLightning.kt
+  s_879a19d58a32e9::t_5fbfd8be409c48 23
+  h_b5fbaefc982e7e 4
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/particles/ParticlesRain.kt
+  h_b5fbaefc982e7e 4
+  s_879a19d58a32e9::t_5fbfd8be409c48 14
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/models/Models.kt
+  s_879a19d58a32e9::t_15eb3a86d80f9b 5-7,23,97,100-101,104-105,107,124,127-129,132-134
+  h_b5fbaefc982e7e 4
+  s_879a19d58a32e9::t_1ace790a9bfbac 10,22
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/things/ThingLightCloud.kt
+  h_b5fbaefc982e7e 7
+  s_879a19d58a32e9::t_5fbfd8be409c48 19
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/particles/ParticlesSnow.kt
+  h_b5fbaefc982e7e 4
+  s_879a19d58a32e9::t_5fbfd8be409c48 17
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/GLUtils.kt
+  s_879a19d58a32e9::t_15eb3a86d80f9b 31,41,44,49,51,61
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/scenes/SceneDependencies.kt
+  h_b5fbaefc982e7e 4
+  s_879a19d58a32e9::t_5fbfd8be409c48 24,37
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/FixedPipeline.kt
+  s_879a19d58a32e9::t_0a22afda42f761 432-433
+  s_879a19d58a32e9::t_0567b51043b1b0 1-431,434-439
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/textures/Textures.kt
+  s_879a19d58a32e9::t_15eb3a86d80f9b 5,37-38,40,42,45-49,105,124
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/things/ThingMoving.kt
+  h_b5fbaefc982e7e 4
+  s_879a19d58a32e9::t_5fbfd8be409c48 13
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/things/ThingMoon.kt
+  h_b5fbaefc982e7e 5
+  s_879a19d58a32e9::t_5fbfd8be409c48 22
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/WeatherRenderer.kt
+  s_879a19d58a32e9::t_84dceaf81b7192 11,105,117-119,121-123,126,153-158
+  s_879a19d58a32e9::t_8531295d6fff22 79,83,90
+  h_b5fbaefc982e7e 3
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/things/ThingSun.kt
+  h_b5fbaefc982e7e 5
+  s_879a19d58a32e9::t_5fbfd8be409c48 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "316e9c21a73056b2f0f4de4903acc66b5a72d4e3",
+  "prompts": {},
+  "humans": {
+    "h_b5fbaefc982e7e": {
+      "author": "Guillermo Mazzola <gmazzo65@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_879a19d58a32e9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "afd03a7d-b319-4f09-986d-0c10e697417b",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Guillermo Mazzola <gmazzo65@gmail.com>"
+    }
+  }
+}
