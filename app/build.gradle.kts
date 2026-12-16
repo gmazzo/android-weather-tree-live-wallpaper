@@ -28,7 +28,7 @@ android {
     defaultConfig {
         minSdk = 26
         targetSdk = compileSdk
-        versionCode = gitVersion.provider { (tagsCount() + 61).toString() }.get().toInt()
+        versionCode = gitVersion.provider { (tagsCount() + 62).toString() }.get().toInt()
         versionName = gitVersion.toString()
 
         buildConfigField("String", "FORECAST_ENDPOINT", "\"https://api.met.no/weatherapi/\"")
