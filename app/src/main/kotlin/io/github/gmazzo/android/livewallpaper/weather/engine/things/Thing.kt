@@ -1,22 +1,19 @@
 package io.github.gmazzo.android.livewallpaper.weather.engine.things
 
+import android.opengl.GLES20
+import android.opengl.GLES20.GL_ONE
+import android.opengl.GLES20.GL_ONE_MINUS_SRC_ALPHA
 import androidx.annotation.CallSuper
 import androidx.compose.ui.graphics.Color
 import io.github.gmazzo.android.livewallpaper.weather.engine.GLBlendFactor
 import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
+import io.github.gmazzo.android.livewallpaper.weather.engine.WeatherShader
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Model
-import io.github.gmazzo.android.livewallpaper.weather.engine.pushMatrix
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.Texture
-import io.github.gmazzo.android.livewallpaper.weather.engine.withColor
-import javax.microedition.khronos.opengles.GL10.GL_MODELVIEW
-import javax.microedition.khronos.opengles.GL10.GL_ONE
-import javax.microedition.khronos.opengles.GL10.GL_ONE_MINUS_SRC_ALPHA
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_2D
-import javax.microedition.khronos.opengles.GL11
+import io.github.gmazzo.android.livewallpaper.weather.engine.withTint
 
 sealed class Thing(
-    protected val gl: GL11,
+    protected val shader: WeatherShader,
     protected val model: Model,
     protected open val texture: Texture,
 ) {
@@ -42,17 +39,15 @@ sealed class Thing(
     protected fun render(
         @GLBlendFactor sourceBlendFactor: Int,
         @GLBlendFactor destBlendFactor: Int,
-    ) = gl.pushMatrix(GL_MODELVIEW) {
-        gl.glTranslatef(origin.x, origin.y, origin.z)
-        gl.glScalef(scale.x, scale.y, scale.z)
+    ) = shader.modelView.push {
+        translate(origin.x, origin.y, origin.z)
+        scaleBy(scale.x, scale.y, scale.z)
 
-        pushMatrix(GL_TEXTURE) {
-            gl.glBlendFunc(sourceBlendFactor, destBlendFactor)
-            gl.glBindTexture(GL_TEXTURE_2D, texture.glId)
+        GLES20.glBlendFunc(sourceBlendFactor, destBlendFactor)
+        texture.bind()
 
-            withColor(color) {
-                model.render()
-            }
+        shader.withTint(color) {
+            model.render()
         }
     }
 

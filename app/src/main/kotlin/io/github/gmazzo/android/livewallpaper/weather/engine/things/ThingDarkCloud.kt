@@ -1,9 +1,12 @@
 package io.github.gmazzo.android.livewallpaper.weather.engine.things
 
+import android.opengl.GLES20.GL_ONE
+import android.opengl.GLES20.GL_SRC_ALPHA
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import io.github.gmazzo.android.livewallpaper.weather.R
+import io.github.gmazzo.android.livewallpaper.weather.engine.WeatherShader
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Models
 import io.github.gmazzo.android.livewallpaper.weather.engine.nextFloat
 import io.github.gmazzo.android.livewallpaper.weather.engine.scenes.Scene
@@ -13,21 +16,18 @@ import io.github.gmazzo.android.livewallpaper.weather.engine.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject
 import javax.inject.Named
-import javax.microedition.khronos.opengles.GL10.GL_ONE
-import javax.microedition.khronos.opengles.GL10.GL_SRC_ALPHA
-import javax.microedition.khronos.opengles.GL11
 import kotlin.random.Random
 
 class ThingDarkCloud @AssistedInject constructor(
     random: Random,
-    gl: GL11,
+    shader: WeatherShader,
     resources: Resources,
     @Named("real") clock: MutableStateFlow<Clock>,
     sceneMode: SceneMode,
     scene: Scene,
     @Assisted which: Int,
 ) : ThingCloud(
-    random, gl,
+    random, shader,
     model = resources.models[which % resources.models.size],
     texture = resources.textures[which % resources.textures.size],
     clock,

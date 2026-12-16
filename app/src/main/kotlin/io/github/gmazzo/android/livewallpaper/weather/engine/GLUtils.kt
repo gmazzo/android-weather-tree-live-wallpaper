@@ -1,76 +1,60 @@
 package io.github.gmazzo.android.livewallpaper.weather.engine
 
+import android.opengl.GLES20.GL_ONE
+import android.opengl.GLES20.GL_ONE_MINUS_SRC_ALPHA
+import android.opengl.GLES20.GL_ONE_MINUS_SRC_COLOR
+import android.opengl.GLES20.GL_SRC_ALPHA
+import android.opengl.GLES20.GL_ZERO
 import androidx.annotation.FloatRange
 import androidx.annotation.IntDef
 import androidx.compose.ui.graphics.Color
-import java.nio.FloatBuffer
-import javax.microedition.khronos.opengles.GL10.GL_COLOR_BUFFER_BIT
-import javax.microedition.khronos.opengles.GL10.GL_FOG
-import javax.microedition.khronos.opengles.GL10.GL_LIGHT1
-import javax.microedition.khronos.opengles.GL10.GL_LIGHTING
-import javax.microedition.khronos.opengles.GL10.GL_MODELVIEW
-import javax.microedition.khronos.opengles.GL10.GL_ONE
-import javax.microedition.khronos.opengles.GL10.GL_ONE_MINUS_SRC_ALPHA
-import javax.microedition.khronos.opengles.GL10.GL_PROJECTION
-import javax.microedition.khronos.opengles.GL10.GL_SRC_ALPHA
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_2D
-import javax.microedition.khronos.opengles.GL10.GL_ZERO
-import javax.microedition.khronos.opengles.GL11
-import javax.microedition.khronos.opengles.GL11.GL_CURRENT_COLOR
 
 @Retention(AnnotationRetention.SOURCE)
-@IntDef(GL_MODELVIEW, GL_PROJECTION, GL_TEXTURE)
-annotation class GLMatrixMode
-
-@Retention(AnnotationRetention.SOURCE)
-@IntDef(GL_TEXTURE_2D, GL_FOG, GL_LIGHTING, GL_LIGHT1, GL_COLOR_BUFFER_BIT)
-annotation class GLFlags
-
-@Retention(AnnotationRetention.SOURCE)
-@IntDef(GL_ZERO, GL_ONE, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
+@IntDef(GL_ZERO, GL_ONE, GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE_MINUS_SRC_COLOR)
 annotation class GLBlendFactor
 
-fun <R> GL11.withFlags(@GLFlags vararg flags: Int, block: GL11.() -> R): R {
-    flags.forEach(::glEnable)
-    try {
-        return block()
+inline fun <R> WeatherShader.withTint(color: Color, alpha: Float = color.alpha, block: () -> R) =
+    withTint(color.red, color.green, color.blue, alpha, block)
 
-    } finally {
-        flags.forEach(::glDisable)
-    }
-}
-
-fun <R> GL11.withColor(color: Color, alpha: Float = color.alpha, block: GL11.() -> R) =
-    withColor(color.red, color.green, color.blue, alpha, block)
-
-fun <R> GL11.withColor(
+inline fun <R> WeatherShader.withTint(
     @FloatRange(from = 0.0, to = 1.0) r: Float,
     @FloatRange(from = 0.0, to = 1.0) g: Float,
     @FloatRange(from = 0.0, to = 1.0) b: Float,
     @FloatRange(from = 0.0, to = 1.0) a: Float,
-    block: GL11.() -> R
+    block: () -> R
 ): R {
-    val current = FloatBuffer.allocate(4)
+    val previous = tint.copyOf()
 
-    glGetFloatv(GL_CURRENT_COLOR, current)
-    glColor4f(r, g, b, a)
+    tint[0] = r; tint[1] = g; tint[2] = b; tint[3] = a
     try {
         return block()
 
     } finally {
-        glColor4f(current[0], current[1], current[2], current[3])
+        previous.copyInto(tint)
     }
 }
 
-fun <R> GL11.pushMatrix(@GLMatrixMode mode: Int, block: GL11.() -> R): R {
-    glMatrixMode(mode)
-    glPushMatrix()
+/** Runs [block] lighting the geometry with the given [lights] (and only them) */
+inline fun <R> WeatherShader.withLights(vararg lights: Light, block: () -> R): R {
+    val previous = this.lights.map { it.enabled }
+
+    this.lights.forEach { it.enabled = it in lights }
+    this.lighting = true
     try {
         return block()
 
     } finally {
-        glMatrixMode(mode)
-        glPopMatrix()
+        this.lighting = false
+        this.lights.forEachIndexed { i, light -> light.enabled = previous[i] }
+    }
+}
+
+inline fun <R> WeatherShader.withFog(block: () -> R): R {
+    fog.enabled = true
+    try {
+        return block()
+
+    } finally {
+        fog.enabled = false
     }
 }

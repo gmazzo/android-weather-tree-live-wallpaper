@@ -31,6 +31,7 @@ class WeatherView @AssistedInject internal constructor(
     private var externalSurfaceHolder: SurfaceHolder? = null
 
     init {
+        setEGLContextClientVersion(2)
         setRenderer(renderer)
     }
 
