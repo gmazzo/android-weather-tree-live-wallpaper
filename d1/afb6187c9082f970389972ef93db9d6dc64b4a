@@ -1,0 +1,25 @@
+.github/workflows/test.yaml
+  s_e8fd4c082bcce1::t_901ab6a1dc6bb8 14
+  h_b5fbaefc982e7e 1,12,26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d1afb6187c9082f970389972ef93db9d6dc64b4a",
+  "prompts": {},
+  "humans": {
+    "h_b5fbaefc982e7e": {
+      "author": "Guillermo Mazzola <gmazzo65@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_e8fd4c082bcce1": {
+      "agent_id": {
+        "tool": "github-copilot-jetbrains",
+        "id": "1797422547803",
+        "model": "unknown"
+      },
+      "human_author": "Guillermo Mazzola <gmazzo65@gmail.com>"
+    }
+  }
+}
