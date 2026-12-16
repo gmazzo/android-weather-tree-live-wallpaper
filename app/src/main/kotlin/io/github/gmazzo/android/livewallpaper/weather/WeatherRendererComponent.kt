@@ -3,7 +3,7 @@ package io.github.gmazzo.android.livewallpaper.weather
 import android.opengl.GLSurfaceView
 import dagger.BindsInstance
 import dagger.Subcomponent
-import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
+import io.github.gmazzo.android.livewallpaper.weather.engine.WeatherShader
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Models
 import io.github.gmazzo.android.livewallpaper.weather.engine.scenes.SceneComponent
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.Textures
@@ -15,7 +15,7 @@ import javax.inject.Named
 @Subcomponent(modules = [WeatherRendererModule::class])
 interface WeatherRendererComponent {
 
-    val gl: FixedPipeline
+    val shader: WeatherShader
 
     val timeOfDay: TimeOfDay
 
@@ -32,7 +32,7 @@ interface WeatherRendererComponent {
     fun interface Factory {
         fun create(
             @BindsInstance view: GLSurfaceView,
-            @BindsInstance gl: FixedPipeline,
+            @BindsInstance shader: WeatherShader,
             @BindsInstance @Named("fastTime") fastTime: Boolean,
         ): WeatherRendererComponent
     }

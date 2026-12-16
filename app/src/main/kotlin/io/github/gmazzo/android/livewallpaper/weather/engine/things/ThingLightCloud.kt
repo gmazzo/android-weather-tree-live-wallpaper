@@ -4,7 +4,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import io.github.gmazzo.android.livewallpaper.weather.R
-import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
+import io.github.gmazzo.android.livewallpaper.weather.engine.WeatherShader
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Models
 import io.github.gmazzo.android.livewallpaper.weather.engine.scenes.Scene
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.Textures
@@ -16,13 +16,13 @@ import kotlin.random.Random
 
 open class ThingLightCloud @AssistedInject constructor(
     random: Random,
-    gl: FixedPipeline,
+    shader: WeatherShader,
     resources: Resources,
     @Named("real") clock: MutableStateFlow<Clock>,
     scene: Scene,
     @Assisted which: Int,
 ) : ThingCloud(
-    random, gl,
+    random, shader,
     model = resources.models[which % resources.models.size],
     texture = resources.textures[which % resources.textures.size],
     clock,

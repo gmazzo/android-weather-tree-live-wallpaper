@@ -1,8 +1,8 @@
 package io.github.gmazzo.android.livewallpaper.weather.engine.things
 
 import io.github.gmazzo.android.livewallpaper.weather.R
-import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
+import io.github.gmazzo.android.livewallpaper.weather.engine.WeatherShader
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Model
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Models
 import io.github.gmazzo.android.livewallpaper.weather.engine.nextFloat
@@ -16,13 +16,13 @@ import kotlin.random.Random
 
 sealed class ThingCloud(
     protected val random: Random,
-    gl: FixedPipeline,
+    shader: WeatherShader,
     model: Model,
     texture: Texture,
     clock: MutableStateFlow<Clock>,
     private val scene: Scene,
 ) : ThingMoving(
-    gl, model, texture, clock,
+    shader, model, texture, clock,
     velocity = Vector(WIND_SPEED * 1.5f, 0f, 0f),
 ) {
 

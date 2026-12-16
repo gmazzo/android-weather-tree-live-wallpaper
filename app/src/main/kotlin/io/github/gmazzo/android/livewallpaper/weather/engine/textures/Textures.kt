@@ -3,6 +3,17 @@ package io.github.gmazzo.android.livewallpaper.weather.engine.textures
 import android.content.res.Resources
 import android.graphics.BitmapFactory
 import android.opengl.GLES20
+import android.opengl.GLES20.GL_LINEAR
+import android.opengl.GLES20.GL_LUMINANCE
+import android.opengl.GLES20.GL_REPEAT
+import android.opengl.GLES20.GL_RGB
+import android.opengl.GLES20.GL_RGBA
+import android.opengl.GLES20.GL_TEXTURE_2D
+import android.opengl.GLES20.GL_TEXTURE_MAG_FILTER
+import android.opengl.GLES20.GL_TEXTURE_MIN_FILTER
+import android.opengl.GLES20.GL_TEXTURE_WRAP_S
+import android.opengl.GLES20.GL_TEXTURE_WRAP_T
+import android.opengl.GLES20.GL_UNSIGNED_BYTE
 import android.opengl.GLException
 import android.opengl.GLUtils
 import android.util.Log
@@ -13,17 +24,6 @@ import java.io.Closeable
 import java.io.IOException
 import java.nio.ByteBuffer
 import javax.inject.Inject
-import javax.microedition.khronos.opengles.GL10.GL_LINEAR
-import javax.microedition.khronos.opengles.GL10.GL_LUMINANCE
-import javax.microedition.khronos.opengles.GL10.GL_REPEAT
-import javax.microedition.khronos.opengles.GL10.GL_RGB
-import javax.microedition.khronos.opengles.GL10.GL_RGBA
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_2D
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_MAG_FILTER
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_MIN_FILTER
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_WRAP_S
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_WRAP_T
-import javax.microedition.khronos.opengles.GL10.GL_UNSIGNED_BYTE
 import kotlin.math.absoluteValue
 
 @WeatherRendererScoped

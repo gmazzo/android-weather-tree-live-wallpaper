@@ -1,8 +1,8 @@
 package io.github.gmazzo.android.livewallpaper.weather.engine.particles
 
 import io.github.gmazzo.android.livewallpaper.weather.R
-import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
+import io.github.gmazzo.android.livewallpaper.weather.engine.WeatherShader
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Models
 import io.github.gmazzo.android.livewallpaper.weather.engine.nextFloat
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.Textures
@@ -11,11 +11,11 @@ import kotlin.random.Random
 
 class ParticlesRain @Inject constructor(
     random: Random,
-    gl: FixedPipeline,
+    shader: WeatherShader,
     models: Models,
     textures: Textures,
 ) : Particles(
-    random, gl,
+    random, shader,
     model = models[R.raw.rain],
     texture = textures[R.drawable.raindrop],
     spawnRate = 1f / RAIN_DENSITY,

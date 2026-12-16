@@ -8,8 +8,8 @@ import androidx.annotation.VisibleForTesting
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
-import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
+import io.github.gmazzo.android.livewallpaper.weather.engine.WeatherShader
 import io.github.gmazzo.android.livewallpaper.weather.engine.scenes.SceneComponent
 import io.github.gmazzo.android.livewallpaper.weather.engine.time.Clock
 import io.github.gmazzo.android.livewallpaper.weather.engine.time.TimeManager
@@ -59,7 +59,7 @@ internal class WeatherRenderer @AssistedInject constructor(
     private fun log(message: String, logger: (String?, String) -> Int = Log::d) {
         logger(
             logTag,
-            "$message demoMode=$demoMode, gl=${System.identityHashCode(component?.gl)} thread=${Thread.currentThread().name}"
+            "$message demoMode=$demoMode, shader=${System.identityHashCode(component?.shader)} thread=${Thread.currentThread().name}"
         )
     }
 
@@ -86,8 +86,10 @@ internal class WeatherRenderer @AssistedInject constructor(
         screenWidth = w.toFloat()
         screenHeight = h.toFloat()
 
+        setRenderDefaults(w, h)
+
         onSurfaceDestroyed()
-        component = componentFactory.create(view, FixedPipeline().apply { setRenderDefaults(w, h) }, demoMode).apply {
+        component = componentFactory.create(view, WeatherShader(), demoMode).apply {
             updateCameraPosition(immediate = true)
 
             coroutineScope.launch { weather.collectLatest(::onSceneChanged) }
@@ -102,7 +104,7 @@ internal class WeatherRenderer @AssistedInject constructor(
         unloadScene()
         models.close()
         textures.close()
-        gl.close()
+        shader.close()
         component = null
     }
 
@@ -114,13 +116,12 @@ internal class WeatherRenderer @AssistedInject constructor(
         if (sceneLazy.isInitialized()) sceneLazy.value.close()
     }
 
-    private fun FixedPipeline.setRenderDefaults(w: Int, h: Int) {
-        glViewport(0, 0, w, h)
-        glEnable(GLES20.GL_BLEND)
-        glDepthMask(false)
-        glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
-        glActiveTexture(GLES20.GL_TEXTURE0)
-        glEnable(GLES20.GL_TEXTURE_2D)
+    private fun setRenderDefaults(w: Int, h: Int) {
+        GLES20.glViewport(0, 0, w, h)
+        GLES20.glEnable(GLES20.GL_BLEND)
+        GLES20.glDepthMask(false)
+        GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
     }
 
     override fun onDrawFrame(unused: GL10) {
@@ -130,7 +131,7 @@ internal class WeatherRenderer @AssistedInject constructor(
             timeManager.update()
             timeOfDay.update()
             updateCameraPosition(immediate = false)
-            gl.updateProjection()
+            shader.updateProjection()
         }
 
         scene.scene.value.draw()
@@ -150,7 +151,7 @@ internal class WeatherRenderer @AssistedInject constructor(
         onAfterRender?.run()
     }
 
-    private fun FixedPipeline.updateProjection() = setPerspectiveLookAt(
+    private fun WeatherShader.updateProjection() = setCamera(
         cameraFOV, screenRatio, 1f, 400f,
         cameraPos.x, cameraPos.y, cameraPos.z,
         cameraPos.x, 400f, cameraPos.z,

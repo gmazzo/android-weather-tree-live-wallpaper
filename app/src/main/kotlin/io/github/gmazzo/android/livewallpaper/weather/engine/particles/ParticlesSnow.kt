@@ -1,8 +1,8 @@
 package io.github.gmazzo.android.livewallpaper.weather.engine.particles
 
 import io.github.gmazzo.android.livewallpaper.weather.R
-import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
+import io.github.gmazzo.android.livewallpaper.weather.engine.WeatherShader
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Models
 import io.github.gmazzo.android.livewallpaper.weather.engine.nextFloat
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.Textures
@@ -14,13 +14,13 @@ import kotlin.random.Random
 
 class ParticlesSnow @Inject constructor(
     random: Random,
-    gl: FixedPipeline,
+    shader: WeatherShader,
     models: Models,
     textures: Textures,
     private val timeOfDayTint: TimeOfDayTint,
     @param:Named("homeOffset") private val homeOffset: MutableStateFlow<Float>,
 ) : Particles(
-    random, gl,
+    random, shader,
     model = models[R.raw.flakes],
     texture = textures[if (random.nextBoolean()) R.raw.p_snow1 else R.raw.p_snow2],
     spawnRate = .25f,

@@ -4,15 +4,9 @@ import androidx.compose.ui.graphics.Color
 import io.github.gmazzo.android.livewallpaper.weather.R
 import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
 import io.github.gmazzo.android.livewallpaper.weather.engine.particles.ParticlesRain
-import io.github.gmazzo.android.livewallpaper.weather.engine.pushMatrix
 import io.github.gmazzo.android.livewallpaper.weather.engine.toArray
-import io.github.gmazzo.android.livewallpaper.weather.engine.withFlags
+import io.github.gmazzo.android.livewallpaper.weather.engine.withLights
 import javax.inject.Inject
-import javax.microedition.khronos.opengles.GL10.GL_AMBIENT
-import javax.microedition.khronos.opengles.GL10.GL_COLOR_BUFFER_BIT
-import javax.microedition.khronos.opengles.GL10.GL_DIFFUSE
-import javax.microedition.khronos.opengles.GL10.GL_LIGHTING
-import javax.microedition.khronos.opengles.GL10.GL_MODELVIEW
 
 @SceneScoped
 class SceneRain @Inject constructor(
@@ -24,18 +18,18 @@ class SceneRain @Inject constructor(
 ) {
 
     private val particleRainOrigin = Vector(0f, 25f, 10f)
-    private val lightDiffuse = floatArrayOf(.1f, .1f, .1f, 1f)
 
     override val backgroundTint = Color.White
 
     override val cloudsColor = Color.White
 
-    override fun draw() = gl.withFlags(GL_LIGHTING, GL_COLOR_BUFFER_BIT) {
+    override fun draw() = shader.withLights(shader.lights[0]) {
         super.draw()
 
-        timeOfDayTint.color.toArray(lightDiffuse)
-        glLightfv(GL_COLOR_BUFFER_BIT, GL_DIFFUSE, lightDiffuse, 0)
-        glLightfv(GL_COLOR_BUFFER_BIT, GL_AMBIENT, lightDiffuse, 0)
+        val light = shader.lights[0]
+        timeOfDayTint.color.toArray(light.diffuse)
+        light.diffuse.copyInto(light.ambient)
+        Unit
     }
 
     override fun drawBackground() {
@@ -44,8 +38,8 @@ class SceneRain @Inject constructor(
         renderRain()
     }
 
-    private fun renderRain() = gl.pushMatrix(GL_MODELVIEW) {
-        gl.glTranslatef(0f, 0f, -5f)
+    private fun renderRain() = shader.modelView.push {
+        translate(0f, 0f, -5f)
 
         particles.update(clock.value.deltaSeconds)
         particles.render(particleRainOrigin)

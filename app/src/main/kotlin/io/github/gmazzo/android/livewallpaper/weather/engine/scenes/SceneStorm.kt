@@ -6,19 +6,11 @@ import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
 import io.github.gmazzo.android.livewallpaper.weather.engine.Wave
 import io.github.gmazzo.android.livewallpaper.weather.engine.nextFloat
 import io.github.gmazzo.android.livewallpaper.weather.engine.particles.ParticlesRain
-import io.github.gmazzo.android.livewallpaper.weather.engine.pushMatrix
 import io.github.gmazzo.android.livewallpaper.weather.engine.things.ThingLightning
 import io.github.gmazzo.android.livewallpaper.weather.engine.toArray
-import io.github.gmazzo.android.livewallpaper.weather.engine.withFlags
+import io.github.gmazzo.android.livewallpaper.weather.engine.withLights
 import javax.inject.Inject
 import javax.inject.Provider
-import javax.microedition.khronos.opengles.GL10.GL_AMBIENT
-import javax.microedition.khronos.opengles.GL10.GL_COLOR_BUFFER_BIT
-import javax.microedition.khronos.opengles.GL10.GL_DIFFUSE
-import javax.microedition.khronos.opengles.GL10.GL_LIGHT1
-import javax.microedition.khronos.opengles.GL10.GL_LIGHTING
-import javax.microedition.khronos.opengles.GL10.GL_MODELVIEW
-import javax.microedition.khronos.opengles.GL10.GL_POSITION
 import kotlin.time.Duration.Companion.milliseconds
 
 @SceneScoped
@@ -35,9 +27,7 @@ class SceneStorm @Inject constructor(
     private var lightFlashTime = 0f
     private var lightFlashX = 0f
     private val ambientLight = floatArrayOf(1f, 1f, 1f, 1f)
-    private val flashColor: FloatArray = floatArrayOf(1f, 1f, 1f, 1f)
     private val position = floatArrayOf(0f, 0f, 0f, 1f)
-    private val specularLight = floatArrayOf(.1f, .1f, .1f, 1f)
     private val particleRainOrigin = Vector(0f, 25f, 10f)
     private val boltFrequency = 5f
     private val diffuseLight = floatArrayOf(1.5f, 1.5f, 1.5f, 1f)
@@ -60,8 +50,8 @@ class SceneStorm @Inject constructor(
         updateLightValues()
 
         if (lightFlashTime <= 0f) {
-            gl.withFlags(GL_LIGHTING, GL_LIGHT1) {
-                glLightfv(GL_LIGHT1, GL_AMBIENT, lightAmbientLight, 0)
+            shader.withLights(shader.lights[1]) {
+                lightAmbientLight.copyInto(shader.lights[1].ambient)
                 super.drawBackground()
             }
 
@@ -72,8 +62,8 @@ class SceneStorm @Inject constructor(
         renderRain()
     }
 
-    private fun renderRain() = gl.pushMatrix(GL_MODELVIEW) {
-        gl.glTranslatef(0f, 0f, -5f)
+    private fun renderRain() = shader.modelView.push {
+        translate(0f, 0f, -5f)
 
         particles.update(clock.value.deltaSeconds)
         particles.render(particleRainOrigin)
@@ -104,23 +94,24 @@ class SceneStorm @Inject constructor(
 
         if (lightFlashTime <= 0f) {
             position[0] = lightPosX
-            gl.glLightfv(GL_COLOR_BUFFER_BIT, 4610, specularLight, 0)
 
         } else {
             val flashRemaining = lightFlashTime / .25f
             position[0] =
                 (lightFlashX * flashRemaining) + ((1f - flashRemaining) * lightPosX)
 
-            gl.glLightfv(GL_COLOR_BUFFER_BIT, 4610, flashColor, 0)
             lightFlashTime -= timeDelta
         }
 
         position[1] = 50f
         position[2] = wave.sin.toFloat()
 
-        gl.glLightfv(GL_COLOR_BUFFER_BIT, GL_AMBIENT, ambientLight, 0)
-        gl.glLightfv(GL_COLOR_BUFFER_BIT, GL_DIFFUSE, diffuseLight, 0)
-        gl.glLightfv(GL_COLOR_BUFFER_BIT, GL_POSITION, position, 0)
+        // this is the light used by the lightning bolts
+        with(shader.lights[0]) {
+            ambientLight.copyInto(ambient)
+            diffuseLight.copyInto(diffuse)
+            setPosition(shader.modelView, position[0], position[1], position[2], position[3])
+        }
     }
 
 }

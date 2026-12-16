@@ -5,24 +5,20 @@ import android.opengl.GLES20.GL_ARRAY_BUFFER
 import android.opengl.GLES20.GL_DYNAMIC_DRAW
 import android.opengl.GLES20.GL_TEXTURE0
 import android.opengl.GLES20.GL_TEXTURE1
-import android.opengl.GLES20.GL_TEXTURE_2D
 import androidx.annotation.RawRes
 import io.github.gmazzo.android.livewallpaper.weather.engine.AnimPlayer
-import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
+import io.github.gmazzo.android.livewallpaper.weather.engine.SecondTexture
+import io.github.gmazzo.android.livewallpaper.weather.engine.WeatherShader
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.Texture
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.asDirectFloatBuffer
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.set
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.sizeInBytes
-import io.github.gmazzo.android.livewallpaper.weather.engine.withFlags
 import java.io.Closeable
-import javax.microedition.khronos.opengles.GL10.GL_MODULATE
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_ENV
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_ENV_MODE
 
 class Model(
     val name: String,
     @param:RawRes val resId: Int,
-    internal val gl: FixedPipeline,
+    internal val shader: WeatherShader,
     private val indicesCount: Int,
     private val bufTCHandle: Int,
     private val bufIndexHandle: Int,
@@ -72,34 +68,37 @@ class Model(
         }
     }
 
-    private fun finishRender(frame: Frame, vertexHandle: Int) = gl.drawElements(
+    private fun finishRender(frame: Frame, vertexHandle: Int) = shader.drawTriangles(
         vertexBuffer = vertexHandle,
         normalBuffer = frame.bufNormalHandle,
-        tc0Buffer = bufTCHandle,
-        tc1Buffer = bufTCHandle,
+        uvBuffer = bufTCHandle,
         indexBuffer = bufIndexHandle,
         indicesCount = indicesCount,
     )
 
+    /**
+     * Renders with two textures: [texture1] on the first texture unit and [texture2] on the second one,
+     * combined as [combine] says.
+     */
     fun render(
         texture1: Texture,
         texture2: Texture,
-        combine: Int,
+        combine: SecondTexture,
         frame: Frame = currentFrame,
-    ) = with(gl) {
-        glActiveTexture(GL_TEXTURE0)
-        glBindTexture(GL_TEXTURE_2D, texture1.glId)
-        glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE)
+    ) {
+        GLES20.glActiveTexture(GL_TEXTURE0)
+        texture1.bind()
+        GLES20.glActiveTexture(GL_TEXTURE1)
+        texture2.bind()
+        GLES20.glActiveTexture(GL_TEXTURE0)
 
-        glActiveTexture(GL_TEXTURE1)
-        withFlags(GL_TEXTURE_2D) {
-            glBindTexture(GL_TEXTURE_2D, texture2.glId)
-            glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, combine)
-
+        shader.secondTexture = combine
+        try {
             finishRender(frame, frame.bufVertexHandle)
-        }
 
-        glActiveTexture(GL_TEXTURE0)
+        } finally {
+            shader.secondTexture = SecondTexture.NONE
+        }
     }
 
     override fun close() {

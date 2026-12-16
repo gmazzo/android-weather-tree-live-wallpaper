@@ -1,9 +1,11 @@
 package io.github.gmazzo.android.livewallpaper.weather.engine.things
 
+import android.opengl.GLES20.GL_ONE_MINUS_SRC_ALPHA
+import android.opengl.GLES20.GL_SRC_ALPHA
 import io.github.gmazzo.android.livewallpaper.weather.Location
 import io.github.gmazzo.android.livewallpaper.weather.R
-import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
+import io.github.gmazzo.android.livewallpaper.weather.engine.WeatherShader
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Models
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.Texture
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.Textures
@@ -14,19 +16,17 @@ import kotlinx.coroutines.flow.StateFlow
 import org.shredzone.commons.suncalc.MoonIllumination
 import org.shredzone.commons.suncalc.MoonPosition
 import javax.inject.Inject
-import javax.microedition.khronos.opengles.GL10.GL_ONE_MINUS_SRC_ALPHA
-import javax.microedition.khronos.opengles.GL10.GL_SRC_ALPHA
 import kotlin.math.min
 
 class ThingMoon @Inject constructor(
-    gl: FixedPipeline,
+    shader: WeatherShader,
     models: Models,
     private val resources: Resources,
     private val clock: MutableStateFlow<Clock>,
     private val timeOfDay: TimeOfDay,
     private val location: StateFlow<Location?>,
 ) : Thing(
-    gl,
+    shader,
     model = models[R.raw.plane_16x16],
     texture = resources.phases[0],
 ) {

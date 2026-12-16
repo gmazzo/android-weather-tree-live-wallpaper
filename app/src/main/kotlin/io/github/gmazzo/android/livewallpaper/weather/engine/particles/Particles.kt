@@ -1,26 +1,24 @@
 package io.github.gmazzo.android.livewallpaper.weather.engine.particles
 
+import android.opengl.GLES20
+import android.opengl.GLES20.GL_ONE
+import android.opengl.GLES20.GL_ONE_MINUS_SRC_ALPHA
+import android.opengl.GLES20.GL_SRC_ALPHA
 import androidx.compose.ui.graphics.Color
-import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
 import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
+import io.github.gmazzo.android.livewallpaper.weather.engine.WeatherShader
 import io.github.gmazzo.android.livewallpaper.weather.engine.blendWith
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Model
 import io.github.gmazzo.android.livewallpaper.weather.engine.nextFloat
-import io.github.gmazzo.android.livewallpaper.weather.engine.pushMatrix
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.Texture
-import io.github.gmazzo.android.livewallpaper.weather.engine.withColor
+import io.github.gmazzo.android.livewallpaper.weather.engine.withTint
 import javax.inject.Inject
-import javax.microedition.khronos.opengles.GL10.GL_MODELVIEW
-import javax.microedition.khronos.opengles.GL10.GL_ONE
-import javax.microedition.khronos.opengles.GL10.GL_ONE_MINUS_SRC_ALPHA
-import javax.microedition.khronos.opengles.GL10.GL_SRC_ALPHA
-import javax.microedition.khronos.opengles.GL10.GL_TEXTURE_2D
 import kotlin.math.acos
 import kotlin.random.Random
 
 sealed class Particles(
     protected val random: Random,
-    private val gl: FixedPipeline,
+    private val shader: WeatherShader,
     private val model: Model,
     private val texture: Texture,
     private val spawnRate: Float = 1f,
@@ -64,16 +62,16 @@ sealed class Particles(
         lateinit var startScale: Vector
         lateinit var startVelocity: Vector
 
-        fun render() = gl.pushMatrix(GL_MODELVIEW) {
-            gl.glTranslatef(position.x, position.y, position.z)
+        fun render() = shader.modelView.push {
+            translate(position.x, position.y, position.z)
             if (useScale) {
-                gl.glScalef(scale.x, scale.y, scale.z)
+                scaleBy(scale.x, scale.y, scale.z)
             }
             if (useAngles) {
-                gl.glRotatef(angle, 0f, 1f, 0f)
+                rotate(angle, 0f, 1f, 0f)
             }
 
-            withColor(color) {
+            shader.withTint(color) {
                 model.render()
             }
         }
@@ -137,7 +135,7 @@ sealed class Particles(
 
         val angle = acos(newDirection.scalarProduct(flowDirection!!)) * 57.295776f
 
-        gl.glRotatef(angle, orientScratch.x, orientScratch.y, orientScratch.z)
+        shader.modelView.rotate(angle, orientScratch.x, orientScratch.y, orientScratch.z)
     }
 
     open fun particleSetup(particle: Particle) {
@@ -150,13 +148,13 @@ sealed class Particles(
         particle.alive = true
     }
 
-    fun render(systemOrigin: Vector?, direction: Vector? = null) = gl.pushMatrix(GL_MODELVIEW) {
-        gl.glBindTexture(GL_TEXTURE_2D, texture.glId)
-        gl.glTranslatef(systemOrigin!!.x, systemOrigin.y, systemOrigin.z)
+    fun render(systemOrigin: Vector?, direction: Vector? = null) = shader.modelView.push {
+        texture.bind()
+        translate(systemOrigin!!.x, systemOrigin.y, systemOrigin.z)
         if (!(direction == null || flowDirection == null)) {
             handleOrientation(direction)
         }
-        gl.glBlendFunc(if (translucent) GL_SRC_ALPHA else GL_ONE, GL_ONE_MINUS_SRC_ALPHA)
+        GLES20.glBlendFunc(if (translucent) GL_SRC_ALPHA else GL_ONE, GL_ONE_MINUS_SRC_ALPHA)
 
         particles.forEach {
             if (it.alive) {

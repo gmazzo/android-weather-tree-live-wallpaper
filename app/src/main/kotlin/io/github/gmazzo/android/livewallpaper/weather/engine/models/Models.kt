@@ -7,7 +7,7 @@ import android.opengl.GLES20.GL_ELEMENT_ARRAY_BUFFER
 import android.opengl.GLES20.GL_STATIC_DRAW
 import androidx.annotation.RawRes
 import io.github.gmazzo.android.livewallpaper.weather.WeatherRendererScoped
-import io.github.gmazzo.android.livewallpaper.weather.engine.FixedPipeline
+import io.github.gmazzo.android.livewallpaper.weather.engine.WeatherShader
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.asDirectFloatBuffer
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.asDirectShortBuffer
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.sizeInBytes
@@ -19,7 +19,7 @@ import javax.inject.Inject
 
 @WeatherRendererScoped
 class Models @Inject constructor(
-    private val gl: FixedPipeline,
+    private val shader: WeatherShader,
         private val resources: Resources,
 ) : Closeable {
 
@@ -136,7 +136,7 @@ class Models @Inject constructor(
         return@getOrPut Model(
             name= name,
             resId = rawId,
-            gl,
+            shader,
             indicesCount = indicesCount,
             bufTCHandle=bufTCHandle,
             bufIndexHandle=bufIndexHandle,
