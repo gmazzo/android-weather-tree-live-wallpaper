@@ -56,16 +56,26 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: '**/build/reports/jacoco/**/*.xml'
-      - name: Publish to Google Play (internal sharing)
-        if: ${{ github.event_name != 'release' }}
+      - name: Compute release track
+        shell: bash
         run: |
-          ./gradlew uploadDebugPrivateBundle
-      - name: Publish to Google Play (production)
-        if: ${{ github.event_name == 'release' }}
+          echo "track=${{ case(
+            github.event_name == 'release', 'production',
+            github.event_name == 'push', 'beta',
+            github.event_name == 'pull_request', 'internal sharing',
+            'skip'
+          ) }}" >> "$GITHUB_ENV"
+      - name: Publish to Google Play (${{ case(
+            github.event_name == 'release', 'production',
+            github.event_name == 'push', 'beta',
+            'internal sharing'
+          ) }})
         run: |
-          ./gradlew \
-            publishReleaseBundle --track=internal \
-            promoteArtifact --from-track=internal --promote-track=production
+          ./gradlew ${{ case(
+            github.event_name == 'release', 'promoteArtifact --from-track=internal --promote-track=production',
+            github.event_name == 'push', 'publishReleaseBundle --track=internal',
+            'uploadDebugPrivateBundle'
+          ) }}
 
   ui-tests:
     name: UI Tests
