@@ -24,6 +24,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 android {
     namespace = "io.github.gmazzo.android.livewallpaper.weather"
     compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         minSdk = 26
