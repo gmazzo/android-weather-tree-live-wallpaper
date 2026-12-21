@@ -12,7 +12,7 @@ class AdvanceTime(
 ) : AwaitRenderer() {
 
     override fun getDescription() =
-        "Advances the time by $amount"
+        "Advances the time by ${amount}ms"
 
     override fun perform(uiController: UiController, view: WeatherView) {
         advanceTime(view, amount)
@@ -21,7 +21,7 @@ class AdvanceTime(
     private fun advanceTime(view: WeatherView, amount: Duration) {
         view.renderer.postRender {
             if (amount > Duration.ZERO) {
-                onTimeOffset(step)
+                onTimeOffset(if (amount > step) step else amount)
                 advanceTime(view, amount - step)
             }
         }

@@ -41,8 +41,10 @@ internal class WeatherRenderer @AssistedInject constructor(
 
     @get:VisibleForTesting
     @get:KeepForUITests
-    val hasPendingActions: Boolean
-        get() = postRenderActions.isNotEmpty()
+    @field:Volatile
+    var hasPendingActions: Boolean = false
+        get() = field || postRenderActions.isNotEmpty()
+        private set
 
     private val screenRatio get() = screenWidth / screenHeight
     private val landscape get() = screenRatio > 1
@@ -133,16 +135,29 @@ internal class WeatherRenderer @AssistedInject constructor(
 
         scene.scene.value.draw()
 
-        val it = postRenderActions.iterator()
-        if (it.hasNext()) {
+        runPostRenderActions()
+    }
+
+    private fun runPostRenderActions() {
+        val count = postRenderActions.size
+        if (count > 0) {
             view.queueEvent {
                 Log.d(logTag, "Running ${postRenderActions.size} postRenderActions")
 
-                while (it.hasNext()) {
+                // if an action post another action it will be run in the next frame
+                val it = postRenderActions.iterator()
+                var i = 0
+                while (i < count) {
                     it.next().run()
                     it.remove()
+                    i++
                 }
+
+                view.requestRender()
             }
+
+        } else {
+            hasPendingActions = false
         }
     }
 
@@ -170,6 +185,7 @@ internal class WeatherRenderer @AssistedInject constructor(
 
     @KeepForUITests
     fun postRender(action: Runnable) {
+        hasPendingActions = true
         postRenderActions.add(action)
     }
 
