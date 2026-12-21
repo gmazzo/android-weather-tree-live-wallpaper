@@ -32,6 +32,8 @@ import org.junit.runners.Parameterized
 import java.io.File
 import java.io.FileNotFoundException
 import java.time.ZonedDateTime
+import javax.inject.Inject
+import javax.inject.Named
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toJavaDuration
 
@@ -54,10 +56,14 @@ class WeatherViewSnapshotTest(
         .around(activity)
 
     @BindValue
-    val weather = MutableStateFlow<WeatherType>(WeatherType.valueOf(scene))
+    val weather = MutableStateFlow(WeatherType.valueOf(scene))
 
     @BindValue
     val timeSource: TimeSource = TimeSource(::time)
+
+    @Inject
+    @Named("fastTimeSpeed")
+    lateinit var timeSpeed: MutableStateFlow<Double>
 
     private val outputDir =
         InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")?.let(::File)
@@ -66,6 +72,8 @@ class WeatherViewSnapshotTest(
     @Test
     fun testScene() {
         hilt.inject()
+
+        timeSpeed.value = 1.0
 
         activity.scenario.onActivity {
             it.findViewById<WeatherView>(R.id.weatherView).renderMode = RENDERMODE_WHEN_DIRTY
@@ -129,9 +137,9 @@ class WeatherViewSnapshotTest(
         private val TEST_HOURS = longArrayOf(0, 5, 6, 7, 12, 17, 18, 19)
 
         @JvmStatic
-        @Parameterized.Parameters
+        @Parameterized.Parameters(name = "{0} - {1}")
         fun parameters() = SceneMode.entries.flatMap { scene ->
-            TEST_HOURS.map { arrayOf(scene, REFERENCE_DATE.plusHours(it)) }
+            TEST_HOURS.map { arrayOf<Any>(scene, REFERENCE_DATE.plusHours(it)) }
         }
 
     }
