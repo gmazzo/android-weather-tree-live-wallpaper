@@ -1,0 +1,27 @@
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/things/ThingLightning.kt
+  s_250c423c90c69a::t_bc4cad5b578661 16,23
+app/src/main/kotlin/io/github/gmazzo/android/livewallpaper/weather/engine/scenes/SceneStorm.kt
+  h_b5fbaefc982e7e 10
+  s_250c423c90c69a::t_bc4cad5b578661 13,15,24,48,93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1467df7db01c7d17eccbbc8d8fa856b49935d73c",
+  "prompts": {},
+  "humans": {
+    "h_b5fbaefc982e7e": {
+      "author": "Guillermo Mazzola <gmazzo65@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_250c423c90c69a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "242c4a51-4bde-40a6-b32a-653fff8c4316",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Guillermo Mazzola <gmazzo65@gmail.com>"
+    }
+  }
+}
