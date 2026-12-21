@@ -71,10 +71,19 @@ class WeatherView @AssistedInject internal constructor(
     @KeepForUITests
     fun takeSnapshot(onSnapshot: SnapshotCallback) = renderer.postRender {
         val bitmap = createBitmap(renderer.screenWidth.toInt(), renderer.screenHeight.toInt())
+        val readyAction = object : Runnable {
+            var ready = false
+            override fun run() {
+                if (!ready) renderer.postRender(this)
+            }
+        }
 
         PixelCopy.request(this, bitmap, { result ->
             onSnapshot.onSnapshot(result, bitmap.takeIf { result == PixelCopy.SUCCESS })
+            readyAction.ready = true
         }, Handler(snapshotThread.get().looper))
+
+        renderer.postRender(readyAction)
     }
 
     @AssistedFactory

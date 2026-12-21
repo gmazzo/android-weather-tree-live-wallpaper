@@ -12,7 +12,7 @@ class AdvanceTime(
 ) : AwaitRenderer() {
 
     override fun getDescription() =
-        "Advances the time by ${amount}ms"
+        "Advances the time by $amount"
 
     override fun perform(uiController: UiController, view: WeatherView) {
         advanceTime(view, amount)

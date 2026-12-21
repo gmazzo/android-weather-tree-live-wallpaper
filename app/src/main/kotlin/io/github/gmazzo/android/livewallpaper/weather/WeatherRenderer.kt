@@ -39,13 +39,10 @@ internal class WeatherRenderer @AssistedInject constructor(
     var screenHeight = 0f
         private set
 
-    @VisibleForTesting
-    var hasPendingActions: Boolean = false
-        get() = field || postRenderActions.isNotEmpty()
-        internal set
-
-    @VisibleForTesting
-    var onAfterRender: Runnable? = null
+    @get:VisibleForTesting
+    @get:KeepForUITests
+    val hasPendingActions: Boolean
+        get() = postRenderActions.isNotEmpty()
 
     private val screenRatio get() = screenWidth / screenHeight
     private val landscape get() = screenRatio > 1
@@ -56,7 +53,7 @@ internal class WeatherRenderer @AssistedInject constructor(
     private var component: WeatherRendererComponent? = null
     private var scene: SceneComponent? = null
 
-    private fun log(message: String, logger: (String?, String) -> Int = Log::d) {
+    private fun log(message: String, logger: (String?, String) -> Unit = Log::d) {
         logger(
             logTag,
             "$message demoMode=$demoMode, shader=${System.identityHashCode(component?.shader)} thread=${Thread.currentThread().name}"
@@ -137,8 +134,7 @@ internal class WeatherRenderer @AssistedInject constructor(
         scene.scene.value.draw()
 
         val it = postRenderActions.iterator()
-        hasPendingActions = it.hasNext()
-        if (hasPendingActions) {
+        if (it.hasNext()) {
             view.queueEvent {
                 Log.d(logTag, "Running ${postRenderActions.size} postRenderActions")
 
@@ -148,7 +144,6 @@ internal class WeatherRenderer @AssistedInject constructor(
                 }
             }
         }
-        onAfterRender?.run()
     }
 
     private fun WeatherShader.updateProjection() = setCamera(
