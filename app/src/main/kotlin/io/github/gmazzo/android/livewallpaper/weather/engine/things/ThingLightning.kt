@@ -13,13 +13,14 @@ import io.github.gmazzo.android.livewallpaper.weather.engine.withLights
 import io.github.gmazzo.android.livewallpaper.weather.engine.withTint
 import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject
+import javax.inject.Named
 import kotlin.random.Random
 
 class ThingLightning @Inject constructor(
     random: Random,
     shader: WeatherShader,
     private val resources: Resources,
-    private val clock: MutableStateFlow<Clock>,
+    @Named("real") private val clock: MutableStateFlow<Clock>,
 ) : Thing(
     shader,
     model = resources.models[random.nextInt(resources.models.size)],

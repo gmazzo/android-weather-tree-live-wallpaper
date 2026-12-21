@@ -7,9 +7,12 @@ import io.github.gmazzo.android.livewallpaper.weather.engine.Wave
 import io.github.gmazzo.android.livewallpaper.weather.engine.nextFloat
 import io.github.gmazzo.android.livewallpaper.weather.engine.particles.ParticlesRain
 import io.github.gmazzo.android.livewallpaper.weather.engine.things.ThingLightning
+import io.github.gmazzo.android.livewallpaper.weather.engine.time.Clock
 import io.github.gmazzo.android.livewallpaper.weather.engine.toArray
 import io.github.gmazzo.android.livewallpaper.weather.engine.withLights
+import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject
+import javax.inject.Named
 import javax.inject.Provider
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -18,6 +21,7 @@ class SceneStorm @Inject constructor(
     dependencies: SceneDependencies,
     private val particles: ParticlesRain,
     private val lightningProvider: Provider<ThingLightning>,
+    @Named("real") private val realClock: MutableStateFlow<Clock>,
 ) : Scene(
     dependencies,
     background = R.drawable.storm_bg,
@@ -41,7 +45,7 @@ class SceneStorm @Inject constructor(
         super.draw()
 
         timeOfDayTint.color.toArray(lightAmbientLight)
-        if (random.nextFloat(0f, boltFrequency * .75f) < clock.value.deltaSeconds) {
+        if (random.nextFloat(0f, boltFrequency * .75f) < realClock.value.deltaSeconds) {
             spawnLightning()
         }
     }
@@ -86,7 +90,7 @@ class SceneStorm @Inject constructor(
     }
 
     private fun updateLightValues() {
-        val timeDelta = clock.value.deltaSeconds
+        val timeDelta = realClock.value.deltaSeconds
 
         wave.timeElapsed += (timeDelta * 1000).toInt().milliseconds
 
