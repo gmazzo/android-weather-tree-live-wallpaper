@@ -13,6 +13,8 @@ plugins {
     alias(libs.plugins.screenshot)
 }
 
+val isCI = System.getenv("CI").toBoolean()
+
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 android {
@@ -71,10 +73,11 @@ android {
     }
 
     testOptions {
+        animationsDisabled = isCI
         managedDevices.localDevices.register("emulator") {
             device = "Small Phone"
             apiLevel = 36
-            systemImageSource = "aosp-atd"
+            systemImageSource = "aosp"
         }
     }
 
@@ -136,6 +139,8 @@ dependencies {
 }
 
 val updateSnapshotTests = tasks.register<Sync>("updateSnapshotTests") {
+    android.testOptions.animationsDisabled = true
+
     val emulatorTask = tasks.getByName<ManagedDeviceInstrumentationTestTask>("emulatorDebugAndroidTest") {
         ignoreFailures = true
     }
