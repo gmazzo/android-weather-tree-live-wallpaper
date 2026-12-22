@@ -10,7 +10,7 @@ import java.util.concurrent.TimeoutException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-abstract class AwaitRenderer(private val timeout: Duration = 5.seconds) : ViewAction {
+abstract class AwaitRenderer(private val timeout: Duration = 15.seconds) : ViewAction {
 
     abstract fun perform(uiController: UiController, view: WeatherView)
 

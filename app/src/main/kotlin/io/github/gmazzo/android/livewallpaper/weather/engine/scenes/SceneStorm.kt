@@ -13,14 +13,13 @@ import io.github.gmazzo.android.livewallpaper.weather.engine.withLights
 import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject
 import javax.inject.Named
-import javax.inject.Provider
 import kotlin.time.Duration.Companion.milliseconds
 
 @SceneScoped
 class SceneStorm @Inject constructor(
     dependencies: SceneDependencies,
     private val particles: ParticlesRain,
-    private val lightningProvider: Provider<ThingLightning>,
+    private val lightning: ThingLightning,
     @Named("real") private val realClock: MutableStateFlow<Clock>,
 ) : Scene(
     dependencies,
@@ -74,16 +73,6 @@ class SceneStorm @Inject constructor(
     }
 
     private fun spawnLightning() {
-        val lightning = lightningProvider.get()
-
-        lightning.origin = Vector(
-            random.nextFloat(-25f, 25f),
-            random.nextFloat(95f, 168f),
-            20f
-        )
-        if (random.nextInt(2) == 0) {
-            lightning.scale = lightning.scale.let { it.copy(z = it.z * -1f) }
-        }
         things.add(lightning)
         lightFlashTime = .25f
         lightFlashX = lightning.origin.x

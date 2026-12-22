@@ -6,8 +6,8 @@ import kotlin.time.Duration.Companion.seconds
 
 data class Clock(
     val time: ZonedDateTime,
-    val delta: Duration = Duration.Companion.ZERO,
-    val elapsed: Duration = Duration.Companion.ZERO,
+    val delta: Duration = Duration.ZERO,
+    val elapsed: Duration = Duration.ZERO,
 ) {
     val deltaSeconds = (delta / 1.seconds).toFloat()
     val elapsedSeconds = (elapsed / 1.seconds).toFloat()

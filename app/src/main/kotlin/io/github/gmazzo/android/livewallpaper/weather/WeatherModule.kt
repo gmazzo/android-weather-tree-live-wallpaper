@@ -2,7 +2,6 @@ package io.github.gmazzo.android.livewallpaper.weather
 
 import android.content.Context
 import android.content.res.Resources
-import android.os.HandlerThread
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -50,7 +49,7 @@ object WeatherModule {
     @Singleton
     @Named("fast")
     fun fastClock(@Named("real") real: MutableStateFlow<Clock>) =
-        MutableStateFlow<Clock>(real.value)
+        MutableStateFlow(real.value)
 
     @Provides
     @Singleton
@@ -70,12 +69,7 @@ object WeatherModule {
     @Provides
     @Singleton
     @Named("forecast")
-    fun forecastWeatherType() = MutableStateFlow<WeatherType>(WeatherType.UNKNOWN)
-
-    @Provides
-    @Singleton
-    @Named("takeSnapshot")
-    fun providerTakeSnapshotHandlerThread() = HandlerThread("TakeSnapshot").apply { start() }
+    fun forecastWeatherType() = MutableStateFlow(WeatherType.UNKNOWN)
 
     @Module
     @InstallIn(SingletonComponent::class)

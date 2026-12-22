@@ -4,17 +4,13 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.opengl.GLSurfaceView
-import android.os.Handler
-import android.os.HandlerThread
 import android.view.PixelCopy
 import android.view.SurfaceHolder
 import androidx.annotation.VisibleForTesting
 import androidx.core.graphics.createBitmap
-import dagger.Lazy
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
-import javax.inject.Named
 
 @SuppressLint("ViewConstructor") // we'll never inflate this view
 class WeatherView @AssistedInject internal constructor(
@@ -22,7 +18,6 @@ class WeatherView @AssistedInject internal constructor(
     @Assisted logTag: String,
     @Assisted demoMode: Boolean,
     rendererFactory: WeatherRenderer.Factory,
-    @param:Named("takeSnapshot") private val snapshotThread: Lazy<HandlerThread>,
 ) : GLSurfaceView(context) {
 
     @VisibleForTesting
@@ -69,21 +64,14 @@ class WeatherView @AssistedInject internal constructor(
     }
 
     @KeepForUITests
-    fun takeSnapshot(onSnapshot: SnapshotCallback) = renderer.postRender {
-        val bitmap = createBitmap(renderer.screenWidth.toInt(), renderer.screenHeight.toInt())
-        val readyAction = object : Runnable {
-            var ready = false
-            override fun run() {
-                if (!ready) renderer.postRender(this)
-            }
+    fun takeSnapshot(onSnapshot: SnapshotCallback) {
+        renderer.postRender {
+            val bitmap = createBitmap(renderer.screenWidth.toInt(), renderer.screenHeight.toInt())
+
+            PixelCopy.request(this, bitmap, { result ->
+                onSnapshot.onSnapshot(result, bitmap.takeIf { result == PixelCopy.SUCCESS })
+            }, handler)
         }
-
-        PixelCopy.request(this, bitmap, { result ->
-            onSnapshot.onSnapshot(result, bitmap.takeIf { result == PixelCopy.SUCCESS })
-            readyAction.ready = true
-        }, Handler(snapshotThread.get().looper))
-
-        renderer.postRender(readyAction)
     }
 
     @AssistedFactory

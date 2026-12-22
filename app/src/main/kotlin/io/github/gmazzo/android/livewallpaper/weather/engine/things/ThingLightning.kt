@@ -5,8 +5,10 @@ import android.opengl.GLES20.GL_ONE
 import android.opengl.GLES20.GL_SRC_ALPHA
 import io.github.gmazzo.android.livewallpaper.weather.R
 import io.github.gmazzo.android.livewallpaper.weather.engine.SecondTexture
+import io.github.gmazzo.android.livewallpaper.weather.engine.Vector
 import io.github.gmazzo.android.livewallpaper.weather.engine.WeatherShader
 import io.github.gmazzo.android.livewallpaper.weather.engine.models.Models
+import io.github.gmazzo.android.livewallpaper.weather.engine.nextFloat
 import io.github.gmazzo.android.livewallpaper.weather.engine.textures.Textures
 import io.github.gmazzo.android.livewallpaper.weather.engine.time.Clock
 import io.github.gmazzo.android.livewallpaper.weather.engine.withLights
@@ -26,6 +28,17 @@ class ThingLightning @Inject constructor(
     model = resources.models[random.nextInt(resources.models.size)],
     texture = resources.lightningPiecesCore,
 ) {
+
+    init {
+        origin = Vector(
+            random.nextFloat(-25f, 25f),
+            random.nextFloat(95f, 168f),
+            20f
+        )
+        if (random.nextInt(2) == 0) {
+            scale = scale.let { it.copy(z = it.z * -1f) }
+        }
+    }
 
     override fun render() = shader.modelView.push {
         shader.withLights(shader.lights[0]) {

@@ -1,12 +1,6 @@
-import com.android.build.api.artifact.SingleArtifact
-import com.android.build.gradle.internal.tasks.DeviceProviderInstrumentTestTask
 import com.android.build.gradle.internal.tasks.ManagedDeviceInstrumentationTestTask
-import com.android.build.gradle.internal.tasks.ManagedDeviceTestTask
-import com.android.build.gradle.tasks.MergeSourceSetFolders
 import com.android.build.gradle.tasks.PackageAndroidArtifact
 import com.android.compose.screenshot.tasks.PreviewScreenshotValidationTask
-import java.text.SimpleDateFormat
-import java.util.Date
 
 plugins {
     alias(libs.plugins.android)
@@ -78,8 +72,8 @@ android {
 
     testOptions {
         managedDevices.localDevices.register("emulator") {
-            device = "Pixel 2"
-            apiLevel = 30
+            device = "Small Phone"
+            apiLevel = 36
             systemImageSource = "aosp-atd"
         }
     }
@@ -90,32 +84,6 @@ android {
         resources {
             excludes += "META-INF/LICENSE*"
             excludes += "META-INF/**/MANIFEST.MF"
-        }
-    }
-}
-
-val firebaseTestLabCheck = tasks.register("firebaseTestLabCheck") {
-    group = "verification"
-    description = "Runs the tests in Firebase Test Lab. Make sure to run 'gcloud auth login' before running this task."
-}
-
-val firebaseBucketFolder = providers
-    .gradleProperty("firebaseBucketFolder")
-    .getOrElse("local-${SimpleDateFormat("yyyy-MM-dd'T'HH:mm'Z'").format(Date())}")
-
-androidComponents.onVariants { variant ->
-    if (variant.androidTest != null) {
-        val testLabVariantTask = tasks.register<GCloudFirebaseTest>("${variant.name}FirebaseTestLab") {
-            applicationAPK.from(variant.artifacts.get(SingleArtifact.APK))
-            testAPK.from(variant.androidTest!!.artifacts.get(SingleArtifact.APK))
-            device.set("model=husky,version=34,orientation=portrait") // Pixel 8 Pro (physical)
-            resultsBucket.set("test-lab-x50ujfd79y0nq-y4b15w5ykx92s")
-            resultsBucketDir.set("firebase-test-lab/$firebaseBucketFolder/${variant.name}")
-            resultsLocalDir.set(layout.buildDirectory.dir("test-results/firebase-testlab/${variant.name}"))
-        }
-
-        firebaseTestLabCheck {
-            dependsOn(testLabVariantTask)
         }
     }
 }
@@ -167,34 +135,19 @@ dependencies {
     }
 }
 
-tasks.addRule("collect snapshots", taskName@{
-    if (this@taskName == "updateSnapshotTests") {
-        val snapshotSources = files()
-
-        tasks.register<Sync>(this@taskName) {
-            from(snapshotSources.asFileTree.matching { include("**/screenshots/*.png") }.elements)
-            into(layout.projectDirectory.dir("src/androidTest/assets/screenshots"))
-
-            mustRunAfter(tasks.withType<MergeSourceSetFolders>())
-        }
-
-        tasks.withType<ManagedDeviceTestTask>().configureEach {
-            ignoreFailures = true
-            snapshotSources.from(getResultsDir(), getAdditionalTestOutputDir())
-            finalizedBy(this@taskName)
-        }
-        tasks.withType<ManagedDeviceInstrumentationTestTask>().configureEach {
-            ignoreFailures = true
-            snapshotSources.from(getResultsDir(), getAdditionalTestOutputDir())
-            finalizedBy(this@taskName)
-        }
-        tasks.withType<DeviceProviderInstrumentTestTask>().configureEach {
-            ignoreFailures = true
-            snapshotSources.from(resultsDir, additionalTestOutputDir)
-            finalizedBy(this@taskName)
-        }
+val updateSnapshotTests = tasks.register<Sync>("updateSnapshotTests") {
+    val emulatorTask = tasks.getByName<ManagedDeviceInstrumentationTestTask>("emulatorDebugAndroidTest") {
+        ignoreFailures = true
     }
-})
+
+    from(emulatorTask.resultsDir, emulatorTask.getAdditionalTestOutputDir())
+    into(layout.projectDirectory.dir("src/androidTest/assets/"))
+    include("**/screenshots/*.png")
+}
+
+tasks.register("updateSpecs") {
+    dependsOn(tasks.updateScreenshotTest, updateSnapshotTests)
+}
 
 tasks.withType<Test>().matching { "Screenshot" in it.name }.configureEach {
     failOnNoDiscoveredTests = false

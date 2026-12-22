@@ -98,7 +98,7 @@ class WeatherViewSnapshotTest(
         bitmap: Bitmap?,
         time: ZonedDateTime,
         failures: MutableList<Throwable>,
-    ) {
+    ) = try {
         assertEquals(scene, weather.value.scene)
         assertNotNull("Failed to get snapshot", bitmap)
 
@@ -120,17 +120,15 @@ class WeatherViewSnapshotTest(
             outputStream().use { bitmap!!.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
 
-        try {
-            ImageVerifier(PixelPerfect(imageDiffThreshold = 0.01f)).verify(
-                newImageFile = actualFile,
-                referenceImageFile = referenceFile,
-                diffOutputFile = outputDir.resolve("screenshots-diffs").resolve(referenceName),
-                projectRoot = outputDir,
-            )
+        ImageVerifier(PixelPerfect(imageDiffThreshold = 0.01f)).verify(
+            newImageFile = actualFile,
+            referenceImageFile = referenceFile,
+            diffOutputFile = outputDir.resolve("screenshots-diffs").resolve(referenceName),
+            projectRoot = outputDir,
+        )
 
-        } catch (ex: Throwable) {
-            failures.add(AssertionError("Scene $scene does not match", ex))
-        }
+    } catch (ex: Throwable) {
+        failures.add(AssertionError("Scene $scene does not match", ex))
     }
 
     companion object {
